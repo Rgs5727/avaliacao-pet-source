@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Avalie o Pet Source 🐾</title>
+<meta name="description" content="Conte o que achou do Pet Source. Ouça as perguntas ou veja em Libras.">
+<link rel="icon" href="imagens/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* Mesmas cores do Pet Source (static/css/tokens.css) */
+    --fundo: #FCFAF7;
+    --fundo-claro: #F6F1EA;
+    --superficie: #FFFFFF;
+    --borda: #E9E2D7;
+    --borda-forte: #D9CFC0;
+    --texto: #2A2622;
+    --texto-cinza: #6A6259;
+    --caramelo: #A85F1B;
+    --caramelo-escuro: #8A4C12;
+    --caramelo-claro: #E3B67F;
+    --caramelo-suave: #F8EAD8;
+    --caramelo-bruma: #FBF3E8;
+    --marrom-escuro: #5A3F2B;
+    --verde: #2F7D56;
+    --verde-suave: #E4F1E9;
+    --vermelho: #C0392B;
+    --vermelho-suave: #FBECE9;
+    --estrela: #E3A72F;
+    --foco: #1F5FBF;
+    --font-display: 'Bricolage Grotesque', 'Inter', system-ui, sans-serif;
+    --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --raio: 20px;
+    --sombra: 0 1px 2px rgba(90,63,43,.06), 0 8px 24px -12px rgba(90,63,43,.18);
+    --escala: 1;
+  }
+
+  /* Alto contraste (mesma ideia do botão do site) */
+  body.alto-contraste {
+    --fundo: #000; --fundo-claro: #000; --superficie: #000;
+    --borda: #FFF; --borda-forte: #FFF;
+    --texto: #FFF; --texto-cinza: #FFF;
+    --caramelo: #FFD400; --caramelo-escuro: #FFD400; --caramelo-claro: #FFD400;
+    --caramelo-suave: #1A1A1A; --caramelo-bruma: #000; --marrom-escuro: #FFF;
+    --verde: #7CFC9A; --verde-suave: #002B12; --vermelho: #FF8A80; --vermelho-suave: #2B0000;
+    --estrela: #FFD400; --foco: #00E5FF;
+    --sombra: none;
+  }
+
+  * { box-sizing: border-box; }
+  html { font-size: calc(100% * var(--escala)); }
+  body {
+    margin: 0;
+    background: var(--fundo);
+    color: var(--texto);
+    font-family: var(--font-body);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  :focus-visible { outline: 3px solid var(--foco); outline-offset: 3px; border-radius: 8px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  .pular { position: absolute; left: 1rem; top: -4rem; background: var(--caramelo); color: #fff; padding: .6rem 1rem; border-radius: 10px; z-index: 50; }
+  .pular:focus { top: 1rem; }
+
+  /* ---------- Barra de acessibilidade ---------- */
+  .barra {
+    position: sticky; top: 0; z-index: 20;
+    background: color-mix(in oklab, var(--fundo) 88%, transparent);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--borda);
+  }
+  .barra-interna {
+    max-width: 760px; margin: 0 auto; padding: .6rem 1rem;
+    display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; justify-content: space-between;
+  }
+  .marca { display: flex; align-items: center; gap: .5rem; font-family: var(--font-display); font-weight: 800; color: var(--caramelo); font-size: 1.1rem; }
+  .marca img { width: 30px; height: 30px; }
+  .ferramentas { display: flex; flex-wrap: wrap; gap: .4rem; }
+  .btn-ferramenta {
+    font: inherit; font-size: .85rem; font-weight: 600;
+    display: inline-flex; align-items: center; gap: .35rem;
+    padding: .45rem .8rem; border-radius: 999px;
+    border: 1.5px solid var(--borda-forte); background: var(--superficie); color: var(--texto);
+    cursor: pointer; transition: background .2s, border-color .2s, transform .1s;
+  }
+  .btn-ferramenta:hover { border-color: var(--caramelo); background: var(--caramelo-bruma); }
+  .btn-ferramenta:active { transform: scale(.97); }
+  .btn-ferramenta[aria-pressed="true"] { background: var(--caramelo); border-color: var(--caramelo); color: #fff; }
+  body.alto-contraste .btn-ferramenta[aria-pressed="true"] { color: #000; }
+
+  /* ---------- Conteúdo ---------- */
+  main { max-width: 760px; margin: 0 auto; padding: 1.25rem 1rem 6rem; }
+
+  .capa {
+    border-radius: var(--raio); overflow: hidden; box-shadow: var(--sombra);
+    aspect-ratio: 21 / 8; background: var(--caramelo-suave);
+  }
+  .capa img { width: 100%; height: 100%; object-fit: cover; object-position: center 40%; display: block; }
+  body.alto-contraste .capa { border: 2px solid #fff; }
+
+  .cartao {
+    background: var(--superficie); border: 1px solid var(--borda); border-radius: var(--raio);
+    box-shadow: var(--sombra); padding: 1.5rem 1.5rem 1.4rem; margin-top: 1rem;
+    position: relative;
+  }
+  .intro { border-top: 8px solid var(--caramelo); }
+  h1 {
+    font-family: var(--font-display); font-weight: 800; letter-spacing: -.02em;
+    font-size: clamp(2rem, 5vw, 2.6rem); line-height: 1.1; margin: 0 0 .8rem; color: var(--texto);
+  }
+  h1 span { color: var(--caramelo); }
+  .intro p { margin: .4rem 0; color: var(--texto-cinza); }
+  .intro p.destaque { color: var(--texto); font-weight: 500; }
+  .dicas {
+    margin-top: 1rem; padding: .9rem 1rem; border-radius: 14px;
+    background: var(--caramelo-bruma); border: 1px dashed var(--caramelo-claro);
+    font-size: .92rem; color: var(--texto);
+  }
+  .dicas strong { color: var(--caramelo-escuro); }
+  body.alto-contraste .dicas strong { color: var(--caramelo); }
+  .obrig { color: var(--vermelho); font-weight: 600; }
+
+  /* Pergunta */
+  fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+  .cabeca { display: flex; gap: .75rem; align-items: flex-start; justify-content: space-between; }
+  legend, .rotulo {
+    font-family: var(--font-display); font-weight: 600; font-size: 1.2rem; line-height: 1.3;
+    padding: 0; margin: 0; color: var(--texto);
+  }
+  .dica { margin: .35rem 0 0; color: var(--texto-cinza); font-size: .93rem; }
+  .btn-ouvir {
+    flex: none; font: inherit; font-size: .8rem; font-weight: 600;
+    display: inline-flex; align-items: center; gap: .3rem;
+    padding: .4rem .7rem; border-radius: 999px; cursor: pointer;
+    border: 1.5px solid var(--caramelo-claro); background: var(--caramelo-bruma); color: var(--caramelo-escuro);
+    transition: background .2s, color .2s;
+  }
+  .btn-ouvir:hover { background: var(--caramelo-suave); }
+  .btn-ouvir.falando { background: var(--caramelo); color: #fff; border-color: var(--caramelo); }
+  body.alto-contraste .btn-ouvir { color: var(--caramelo); }
+  body.alto-contraste .btn-ouvir.falando { color: #000; }
+  .cartao.falando { outline: 3px solid var(--caramelo-claro); outline-offset: 2px; }
+
+  /* Estrelas */
+  .estrelas { display: flex; gap: .35rem; margin-top: 1rem; flex-wrap: wrap; }
+  .estrelas input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .estrelas label {
+    display: grid; place-items: center; gap: .1rem; cursor: pointer;
+    width: 3.6rem; padding: .5rem 0 .35rem; border-radius: 14px;
+    border: 1.5px solid var(--borda); background: var(--fundo-claro);
+    font-size: .78rem; font-weight: 600; color: var(--texto-cinza);
+    transition: transform .15s, border-color .2s, background .2s;
+  }
+  .estrelas label svg { width: 1.9rem; height: 1.9rem; fill: none; stroke: var(--borda-forte); stroke-width: 1.6; transition: fill .15s, stroke .15s; }
+  .estrelas label:hover { transform: translateY(-2px); border-color: var(--caramelo-claro); }
+  .estrelas label.acesa svg { fill: var(--estrela); stroke: var(--estrela); }
+  .estrelas label.acesa { color: var(--texto); }
+  .estrelas input:checked + label { border-color: var(--caramelo); background: var(--caramelo-bruma); }
+  .estrelas input:focus-visible + label { outline: 3px solid var(--foco); outline-offset: 2px; }
+  .legenda-estrelas { display: flex; justify-content: space-between; max-width: 20.5rem; font-size: .78rem; color: var(--texto-cinza); margin-top: .35rem; }
+
+  /* Opções */
+  .opcoes { display: grid; gap: .5rem; margin-top: 1rem; }
+  .opcao input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .opcao label {
+    display: flex; align-items: center; gap: .75rem; cursor: pointer;
+    padding: .75rem 1rem; border-radius: 14px; border: 1.5px solid var(--borda);
+    background: var(--fundo-claro); transition: border-color .2s, background .2s;
+  }
+  .opcao label::before {
+    content: ""; flex: none; width: 1.15rem; height: 1.15rem; border-radius: 50%;
+    border: 2px solid var(--borda-forte); background: var(--superficie);
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .opcao label:hover { border-color: var(--caramelo-claro); }
+  .opcao input:checked + label { border-color: var(--caramelo); background: var(--caramelo-bruma); }
+  .opcao input:checked + label::before { border-color: var(--caramelo); box-shadow: inset 0 0 0 4px var(--superficie), inset 0 0 0 10px var(--caramelo); }
+  .opcao input:focus-visible + label { outline: 3px solid var(--foco); outline-offset: 2px; }
+
+  /* Campos de texto */
+  .campo {
+    width: 100%; margin-top: 1rem; font: inherit; color: var(--texto);
+    padding: .8rem 1rem; border-radius: 14px; border: 1.5px solid var(--borda-forte); background: var(--fundo-claro);
+    transition: border-color .2s, background .2s;
+  }
+  .campo:focus { border-color: var(--caramelo); background: var(--superficie); outline: none; box-shadow: 0 0 0 3px var(--caramelo-suave); }
+  textarea.campo { min-height: 7rem; resize: vertical; }
+
+  .erro-msg { display: none; margin-top: .6rem; color: var(--vermelho); font-weight: 600; font-size: .9rem; }
+  .cartao.com-erro { border-color: var(--vermelho); background: var(--vermelho-suave); }
+  .cartao.com-erro .erro-msg { display: block; }
+
+  /* Enviar */
+  .acoes { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; justify-content: space-between; margin-top: 1.5rem; }
+  .btn-enviar {
+    font: inherit; font-family: var(--font-display); font-weight: 800; font-size: 1.1rem;
+    padding: .9rem 2rem; border-radius: 999px; border: 0; cursor: pointer;
+    background: var(--caramelo); color: #fff; box-shadow: 0 8px 20px -10px var(--caramelo);
+    transition: background .2s, transform .1s;
+  }
+  .btn-enviar:hover { background: var(--caramelo-escuro); }
+  .btn-enviar:active { transform: scale(.98); }
+  .btn-enviar:disabled { opacity: .6; cursor: wait; }
+  body.alto-contraste .btn-enviar { color: #000; }
+  .link-forms { color: var(--texto-cinza); font-size: .88rem; }
+  .link-forms a { color: var(--caramelo-escuro); font-weight: 600; }
+  body.alto-contraste .link-forms a { color: var(--caramelo); }
+
+  /* Obrigado */
+  .obrigado { display: none; text-align: center; padding: 2.5rem 1.5rem; border-top: 8px solid var(--verde); }
+  .obrigado .patas { font-size: 3rem; line-height: 1; }
+  .obrigado h2 { font-family: var(--font-display); font-weight: 800; font-size: 1.9rem; margin: .8rem 0 .4rem; }
+  .obrigado p { color: var(--texto-cinza); max-width: 30rem; margin: 0 auto 1.2rem; }
+  body.enviado #formulario { display: none; }
+  body.enviado .obrigado { display: block; }
+
+  /* Aviso (toast) */
+  .aviso {
+    position: fixed; left: 50%; bottom: 1.5rem; transform: translate(-50%, calc(100% + 3rem));
+    background: var(--marrom-escuro); color: #fff; padding: .7rem 1.1rem; border-radius: 12px;
+    font-size: .9rem; z-index: 40; transition: transform .3s, visibility .3s; max-width: calc(100% - 2rem);
+    visibility: hidden;
+  }
+  body.alto-contraste .aviso { background: #FFF; color: #000; }
+  .aviso.mostrar { transform: translate(-50%, 0); visibility: visible; }
+
+  footer { text-align: center; color: var(--texto-cinza); font-size: .82rem; margin-top: 2rem; }
+
+  @media (max-width: 560px) {
+    .cartao { padding: 1.2rem 1.1rem; }
+    .cabeca { flex-direction: column; }
+    .estrelas label { width: 3.1rem; }
+    .marca { display: none; }
+    .barra-interna { padding: .5rem .75rem; }
+    .ferramentas { flex-wrap: nowrap; overflow-x: auto; width: 100%; gap: .3rem; scrollbar-width: none; }
+    .ferramentas::-webkit-scrollbar { display: none; }
+    .btn-ferramenta { flex: none; padding: .4rem .6rem; font-size: .78rem; }
+    .so-largo { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+<a class="pular" href="#formulario">Pular para as perguntas</a>
+
+<header class="barra">
+  <div class="barra-interna">
+    <div class="marca"><img src="imagens/logo.png" alt=""><span>Pet Source</span></div>
+    <div class="ferramentas" role="toolbar" aria-label="Ferramentas de acessibilidade">
+      <button type="button" class="btn-ferramenta" id="btn-ouvir-tudo" aria-pressed="false">🔊 Ouvir tudo</button>
+      <button type="button" class="btn-ferramenta" id="btn-libras">🤟 Libras</button>
+      <button type="button" class="btn-ferramenta" id="btn-menor" aria-label="Diminuir o texto">A−</button>
+      <button type="button" class="btn-ferramenta" id="btn-maior" aria-label="Aumentar o texto">A+</button>
+      <button type="button" class="btn-ferramenta" id="btn-contraste" aria-pressed="false" aria-label="Alto contraste">◐<span class="so-largo"> Contraste</span></button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="capa">
+    <img src="imagens/cabecalho.jpg" alt="Ilustração de seis pessoas sorrindo num parque, cada uma com seu pet: um gato, um cachorro, um papagaio, uma cobra, um coelho e um porquinho-da-índia.">
+  </div>
+
+  <section class="cartao intro" data-leitura aria-labelledby="titulo">
+    <div class="cabeca">
+      <h1 id="titulo">Avalie o <span>Pet Source</span> 🐾</h1>
+      <button type="button" class="btn-ouvir" data-ouvir>🔊 Ouvir</button>
+    </div>
+    <p class="destaque">Oi! Que bom ter você por aqui 🧡</p>
+    <p>O Pet Source é uma plataforma comunitária que ajuda tutores a reencontrarem seus pets perdidos e conecta quem encontrou um bichinho com a família dele.</p>
+    <p>🐾 Conta pra gente como foi a sua visita: leva menos de 2 minutos e só se identifica quem quiser.</p>
+    <div class="dicas">
+      <strong>♿ Feito para todo mundo:</strong> toque em <strong>🔊 Ouvir</strong> em qualquer pergunta para escutá-la, use <strong>🤟 Libras</strong> para ver o avatar do VLibras traduzir o texto, e ajuste o tamanho da letra ou o contraste lá em cima.
+    </div>
+    <p class="dica" style="margin-top:.9rem"><span class="obrig">*</span> indica pergunta obrigatória</p>
+  </section>
+
+  <form id="formulario" novalidate>
+    <!-- 1. Nome (opcional) -->
+    <div class="cartao" data-leitura>
+      <div class="cabeca">
+        <label class="rotulo" for="nome">🙋 Quer se identificar? Escreva seu nome (opcional)</label>
+        <button type="button" class="btn-ouvir" data-ouvir>🔊 Ouvir</button>
+      </div>
+      <p class="dica">Se preferir, deixe em branco: sua avaliação continua anônima 😉</p>
+      <input class="campo" id="nome" name="entry.1706779805" type="text" autocomplete="name" placeholder="Seu nome">
+    </div>
+
+    <!-- 2. Comunidade -->
+    <fieldset class="cartao" data-leitura data-obrigatoria>
+      <div class="cabeca">
+        <legend>🏫 Você é da comunidade escolar ou está visitando? <span class="obrig" aria-hidden="true">*</span></legend>
+        <button type="button" class="btn-ouvir" data-ouvir>🔊 Ouvir</button>
+      </div>
+      <p class="dica">Só para a gente saber quem passou pelo nosso estande 😊</p>
+      <div class="opcoes" data-opcoes="entry.1074446811">
+        <span data-op>🎒 Comunidade escolar (aluno ou servidor)</span>
+        <span data-op>🌎 Visitante de fora da escola</span>
+      </div>
+      <p class="erro-msg" role="alert">Escolha uma opção 🙂</p>
+    </fieldset>
+
+    <!-- 3–6. Estrelas -->
+    <fieldset class="cartao" data-leitura data-obrigatoria>
+      <div class="cabeca">
+        <legend>⭐ No geral, que nota você dá para o Pet Source? <span class="obrig" aria-hidden="true">*</span></legend>
+        <button type="button" class="btn-ouvir" data-ouvir>🔊 Ouvir</button>
+      </div>
+      <p class="dica">1 estrela = não curti · 5 estrelas = amei!</p>
+      <div class="estrelas" data-estrelas="entry.761871758"></div>
+      <p class="erro-msg" role="alert">Escolha de 1 a 5 estrelas 🙂</p>
+    </fieldset>
+
+    <fieldset class="cartao" data-leitura data-obrigatoria>
+      <div class="cabeca">
+        <legend>🧭 Foi fácil navegar e encontrar o que você procurava? <span class="obrig" aria-hidden="true">*</span></legend>
+        <button type="button" class="btn-ouvir" data-ouvir>🔊 Ouvir</button>
+      </div>
+      <p class="dica">1 = me perdi mais que pet fujão · 5 = achei tudo rapidinho</p>
+      <div class="estrelas" data-estrelas="entry.1997558004"></div>
+      <p class="erro-msg" role="alert">Escolha de 1 a 5 estrelas 🙂</p>
+    </fieldset>
+
+    <fieldset class="cartao" data-leitura data-obrigatoria>
+      <div class="cabeca">
+        <legend>🎨 E o visual? O que achou das cores, ilustrações e animações? <span class="obrig" aria-hidden="true">*</span></legend>
+        <button type="button" class="btn-ouvir" data-ouvir>🔊 Ouvir</button>
+      </div>
+      <p class="dica">1 = nada a ver · 5 = lindo demais</p>
+      <div class="estrelas" data-estrelas="entry.1944708994"></div>
+      <p class="erro-msg" role="alert">Escolha de 1 a 5 estrelas 🙂</p>
+    </fieldset>
+
+    <fieldset class="cartao" data-leitura data-obrigatoria>
+      <div class="cabeca">
+        <legend>♿ Os recursos de acessibilidade funcionaram bem para você? <span class="obrig" aria-hidden="true">*</span></legend>
+        <button type="button" class="btn-ouvir" data-ouvir>🔊 Ouvir</button>
+      </div>
+      <p class="dica">Tamanho do texto, alto contraste, leitura da página e tradutor de Libras (VLibras). 1 = não funcionaram · 5 = funcionaram muito bem. Se não usou, avalie pelo que viu.</p>
+      <div class="estrelas" data-estrelas="entry.497635790"></div>
+      <p class="erro-msg" role="alert">Escolha de 1 a 5 estrelas 🙂</p>
+    </fieldset>
+
+    <!-- 7. Funcionalidade -->
+    <fieldset class="cartao" data-leitura data-obrigatoria>
+      <div class="cabeca">
+        <legend>💡 Qual funcionalidade você achou mais útil? <span class="obrig" aria-hidden="true">*</span></legend>
+        <button type="button" class="btn-ouvir" data-ouvir>🔊 Ouvir</button>
+      </div>
+      <div class="opcoes" data-opcoes="entry.1400804588">
+        <span data-op>📋 Anúncios de pets perdidos e encontrados</span>
+        <span data-op>🗺️ Mapa com os anúncios perto de mim</span>
+        <span data-op>💬 Chat pelo botão “Encontrei” e as notificações</span>
+        <span data-op>🤖 Recursos de IA (ajuda no anúncio, correspondências e assistente)</span>
+        <span data-op>🏠 Cadastrar meu pet e o botão “Perdi meu pet”</span>
+        <span data-op>♿ Ferramentas de acessibilidade</span>
+      </div>
+      <p class="erro-msg" role="alert">Escolha uma opção 🙂</p>
+    </fieldset>
+
+    <!-- 8. Indicaria -->
+    <fieldset class="cartao" data-leitura data-obrigatoria>
+      <div class="cabeca">
+        <legend>🐶 Você indicaria o Pet Source para alguém que perdeu ou encontrou um animal? <span class="obrig" aria-hidden="true">*</span></legend>
+        <button type="button" class="btn-ouvir" data-ouvir>🔊 Ouvir</button>
+      </div>
+      <div class="opcoes" data-opcoes="entry.1012462257">
+        <span data-op>💚 Sim, com certeza!</span>
+        <span data-op>🤔 Talvez</span>
+        <span data-op>🙁 Não</span>
+      </div>
+      <p class="erro-msg" role="alert">Escolha uma opção 🙂</p>
+    </fieldset>
+
+    <!-- 9. Sugestão -->
+    <div class="cartao" data-leitura>
+      <div class="cabeca">
+        <label class="rotulo" for="sugestao">✍️ Tem alguma ideia para deixar o Pet Source ainda melhor?</label>
+        <button type="button" class="btn-ouvir" data-ouvir>🔊 Ouvir</button>
+      </div>
+      <p class="dica">Opcional. Elogios, críticas e ideias são super bem-vindos 🐾</p>
+      <textarea class="campo" id="sugestao" name="entry.728576126" placeholder="Escreva aqui…"></textarea>
+    </div>
+
+    <div class="acoes">
+      <button type="submit" class="btn-enviar" id="btn-enviar">Enviar avaliação 🐾</button>
+      <p class="link-forms">Prefere o formulário do Google? <a href="https://docs.google.com/forms/d/e/1FAIpQLSdYZzsJgz1suM-EuZv8YoNd98Ne1dT0IXDZ24tAyGGn3AxdRw/viewform" target="_blank" rel="noopener">Abrir no Google Forms</a></p>
+    </div>
+  </form>
+
+  <section class="cartao obrigado" data-leitura aria-live="polite">
+    <div class="patas" aria-hidden="true">🐾🧡</div>
+    <h2 tabindex="-1" id="titulo-obrigado">Obrigado pela sua avaliação!</h2>
+    <p>Cada resposta ajuda o Pet Source a levar mais bichinhos de volta para casa.</p>
+    <button type="button" class="btn-ferramenta" id="btn-outra">Enviar outra resposta</button>
+  </section>
+
+  <footer>Pet Source · plataforma comunitária de pets perdidos e encontrados</footer>
+</main>
+
+<div class="aviso" id="aviso" role="status"></div>
+
+<!-- VLibras: tradutor oficial de Libras do Governo Federal -->
+<div vw class="enabled">
+  <div vw-access-button class="active"></div>
+  <div vw-plugin-wrapper>
+    <div class="vw-plugin-top-wrapper"></div>
+  </div>
+</div>
+<script src="https://vlibras.gov.br/app/vlibras-plugin.js"></script>
+<script>
+  try { new window.VLibras.Widget('https://vlibras.gov.br/app'); } catch (e) { /* sem internet: segue sem Libras */ }
+</script>
+
+<script>
+(() => {
+  const FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSdYZzsJgz1suM-EuZv8YoNd98Ne1dT0IXDZ24tAyGGn3AxdRw/formResponse';
+  const ESTRELA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z" stroke-linejoin="round"/></svg>';
+  const aviso = document.getElementById('aviso');
+  let avisoTimer;
+  const avisar = (msg) => {
+    aviso.textContent = msg; aviso.classList.add('mostrar');
+    clearTimeout(avisoTimer); avisoTimer = setTimeout(() => aviso.classList.remove('mostrar'), 3500);
+  };
+
+  /* ---------- Monta estrelas e opções ---------- */
+  let uid = 0;
+  document.querySelectorAll('[data-estrelas]').forEach((box) => {
+    const nome = box.dataset.estrelas;
+    for (let n = 1; n <= 5; n++) {
+      const id = 'e' + (++uid);
+      box.insertAdjacentHTML('beforeend',
+        `<input type="radio" id="${id}" name="${nome}" value="${n}">` +
+        `<label for="${id}" aria-label="${n} ${n === 1 ? 'estrela' : 'estrelas'}">${ESTRELA}<span>${n}</span></label>`);
+    }
+    const labels = [...box.querySelectorAll('label')];
+    const pintar = (ate) => labels.forEach((l, i) => l.classList.toggle('acesa', i < ate));
+    const marcado = () => { const r = box.querySelector('input:checked'); return r ? +r.value : 0; };
+    labels.forEach((l, i) => {
+      l.addEventListener('mouseenter', () => pintar(i + 1));
+      l.addEventListener('mouseleave', () => pintar(marcado()));
+    });
+    box.addEventListener('change', () => { pintar(marcado()); limparErro(box); });
+  });
+
+  document.querySelectorAll('[data-opcoes]').forEach((box) => {
+    const nome = box.dataset.opcoes;
+    const textos = [...box.querySelectorAll('[data-op]')].map((s) => s.textContent);
+    box.innerHTML = textos.map((t) => {
+      const id = 'o' + (++uid);
+      const valor = t.replace(/"/g, '&quot;');
+      return `<div class="opcao"><input type="radio" id="${id}" name="${nome}" value="${valor}"><label for="${id}">${t}</label></div>`;
+    }).join('');
+    box.addEventListener('change', () => limparErro(box));
+  });
+
+  function limparErro(el) { el.closest('.cartao').classList.remove('com-erro'); }
+
+  /* ---------- Leitura em voz alta ---------- */
+  const voz = 'speechSynthesis' in window ? window.speechSynthesis : null;
+  let vozPt = null;
+  const escolherVoz = () => {
+    if (!voz) return;
+    const vozes = voz.getVoices();
+    const br = vozes.filter((v) => /^pt[-_]BR$/i.test(v.lang));
+    // Prefere vozes naturais (Edge/Windows) ou do Google, que soam menos robóticas
+    vozPt = br.find((v) => /natural/i.test(v.name)) || br.find((v) => /google/i.test(v.name)) || br[0]
+      || vozes.find((v) => /^pt/i.test(v.lang)) || null;
+  };
+  if (voz) { escolherVoz(); voz.onvoiceschanged = escolherVoz; }
+
+  const semEmoji = (t) => t.replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}]/gu, '').replace(/\s+/g, ' ').trim();
+
+  function textoDoCartao(c) {
+    if (c.classList.contains('intro')) {
+      return [...c.querySelectorAll('h1, p, .dicas')].map((e) => e.textContent).join('. ');
+    }
+    const partes = [];
+    const titulo = c.querySelector('legend, .rotulo, h2');
+    if (titulo) partes.push(titulo.textContent.replace('*', ''));
+    if (c.querySelector('[data-obrigatoria]') || c.hasAttribute('data-obrigatoria')) partes.push('Pergunta obrigatória');
+    c.querySelectorAll('.dica, .obrigado p').forEach((d) => partes.push(d.textContent));
+    if (c.querySelector('.estrelas')) partes.push('Escolha de 1 a 5 estrelas');
+    const ops = [...c.querySelectorAll('.opcao label')].map((l) => l.textContent);
+    if (ops.length) partes.push('As opções são: ' + ops.join('; '));
+    return partes.join('. ');
+  }
+
+  let fila = [];
+  let lendoTudo = false;
+  const btnTudo = document.getElementById('btn-ouvir-tudo');
+
+  function pararTudo() {
+    if (voz) voz.cancel();
+    fila = []; lendoTudo = false;
+    btnTudo.setAttribute('aria-pressed', 'false'); btnTudo.textContent = '🔊 Ouvir tudo';
+    document.querySelectorAll('.falando').forEach((e) => e.classList.remove('falando'));
+  }
+
+  function falar(cartao, depois) {
+    if (!voz) { avisar('Seu navegador não tem leitura em voz alta. Tente o Chrome ou o Edge.'); return; }
+    document.querySelectorAll('.falando').forEach((e) => e.classList.remove('falando'));
+    const u = new SpeechSynthesisUtterance(semEmoji(textoDoCartao(cartao)));
+    u.lang = 'pt-BR'; if (vozPt) u.voice = vozPt; u.rate = 0.95;
+    const btn = cartao.querySelector('[data-ouvir]');
+    cartao.classList.add('falando'); if (btn) { btn.classList.add('falando'); btn.textContent = '⏹ Parar'; }
+    const fim = () => {
+      cartao.classList.remove('falando');
+      if (btn) { btn.classList.remove('falando'); btn.textContent = '🔊 Ouvir'; }
+      if (depois) depois();
+    };
+    u.onend = fim; u.onerror = fim;
+    cartao.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    voz.speak(u);
+  }
+
+  document.querySelectorAll('[data-ouvir]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const cartao = btn.closest('.cartao');
+      const jaFalando = cartao.classList.contains('falando');
+      pararTudo();
+      if (!jaFalando) falar(cartao);
+    });
+  });
+
+  btnTudo.addEventListener('click', () => {
+    if (lendoTudo) { pararTudo(); return; }
+    pararTudo();
+    lendoTudo = true;
+    btnTudo.setAttribute('aria-pressed', 'true'); btnTudo.textContent = '⏹ Parar leitura';
+    fila = [...document.querySelectorAll('[data-leitura]')].filter((c) => c.offsetParent !== null);
+    const proximo = () => { if (!lendoTudo) return; const c = fila.shift(); if (c) falar(c, proximo); else pararTudo(); };
+    proximo();
+  });
+
+  /* ---------- Libras (VLibras) ---------- */
+  document.getElementById('btn-libras').addEventListener('click', () => {
+    // O VLibras atual desenha o botão dentro de um shadow DOM (#vlibras-access-wrapper);
+    // versões antigas usam o próprio [vw-access-button].
+    const wrapper = document.getElementById('vlibras-access-wrapper');
+    const botao = (wrapper && wrapper.shadowRoot && wrapper.shadowRoot.querySelector('button'))
+      || document.querySelector('[vw-access-button] .access-button')
+      || document.querySelector('[vw-access-button]');
+    if (botao && window.VLibras) {
+      botao.click();
+      avisar('Avatar do VLibras aberto. Toque em um texto da página para vê-lo em Libras 🤟');
+    } else {
+      avisar('O VLibras precisa de internet para carregar. Tente de novo em instantes.');
+    }
+  });
+
+  /* ---------- Tamanho do texto e contraste ---------- */
+  let escala = 1;
+  const aplicarEscala = () => document.documentElement.style.setProperty('--escala', escala);
+  document.getElementById('btn-maior').addEventListener('click', () => { escala = Math.min(1.5, +(escala + 0.1).toFixed(1)); aplicarEscala(); });
+  document.getElementById('btn-menor').addEventListener('click', () => { escala = Math.max(0.9, +(escala - 0.1).toFixed(1)); aplicarEscala(); });
+  const btnContraste = document.getElementById('btn-contraste');
+  btnContraste.addEventListener('click', () => {
+    const on = document.body.classList.toggle('alto-contraste');
+    btnContraste.setAttribute('aria-pressed', String(on));
+  });
+
+  /* ---------- Envio para o Google Forms ---------- */
+  const form = document.getElementById('formulario');
+  const btnEnviar = document.getElementById('btn-enviar');
+
+  form.addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    pararTudo();
+    let primeiroErro = null;
+    form.querySelectorAll('[data-obrigatoria]').forEach((c) => {
+      const ok = !!c.querySelector('input:checked');
+      c.classList.toggle('com-erro', !ok);
+      if (!ok && !primeiroErro) primeiroErro = c;
+    });
+    if (primeiroErro) {
+      primeiroErro.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      const r = primeiroErro.querySelector('input'); if (r) r.focus({ preventScroll: true });
+      avisar('Falta responder uma pergunta obrigatória 🙂');
+      return;
+    }
+
+    const dados = new URLSearchParams();
+    new FormData(form).forEach((v, k) => { if (String(v).trim() !== '') dados.append(k, v); });
+
+    btnEnviar.disabled = true; btnEnviar.textContent = 'Enviando…';
+    try {
+      // O Google Forms não devolve resposta legível para outros sites (no-cors),
+      // mas recebe e grava a avaliação normalmente.
+      await fetch(FORM_URL, { method: 'POST', mode: 'no-cors', body: dados });
+      document.body.classList.add('enviado');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      document.getElementById('titulo-obrigado').focus({ preventScroll: true });
+    } catch (e) {
+      avisar('Não foi possível enviar. Confira a internet e tente de novo.');
+    } finally {
+      btnEnviar.disabled = false; btnEnviar.textContent = 'Enviar avaliação 🐾';
+    }
+  });
+
+  document.getElementById('btn-outra').addEventListener('click', () => {
+    form.reset();
+    document.querySelectorAll('.estrelas label').forEach((l) => l.classList.remove('acesa'));
+    document.body.classList.remove('enviado');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+})();
+</script>
+</body>
+</html>
