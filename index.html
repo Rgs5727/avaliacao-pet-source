@@ -51,6 +51,7 @@
   }
 
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
   html { font-size: calc(100% * var(--escala)); }
   body {
     margin: 0;
@@ -337,12 +338,26 @@
       <p class="erro-msg" role="alert">Escolha de 1 a 5 estrelas 🙂</p>
     </fieldset>
 
+    <!-- 6. Usou acessibilidade? (Sim mostra a nota; Não pula) -->
     <fieldset class="cartao" data-leitura data-obrigatoria>
+      <div class="cabeca">
+        <legend>♿ Você usou algum recurso de acessibilidade do Pet Source? <span class="obrig" aria-hidden="true">*</span></legend>
+        <button type="button" class="btn-ouvir" data-ouvir>🔊 Ouvir</button>
+      </div>
+      <div class="opcoes" data-opcoes="entry.1021611796" id="usou-acessibilidade">
+        <span data-op>Sim</span>
+        <span data-op>Não</span>
+      </div>
+      <p class="erro-msg" role="alert">Escolha uma opção 🙂</p>
+    </fieldset>
+
+    <!-- 6b. Nota da acessibilidade: só aparece para quem respondeu "Sim" -->
+    <fieldset class="cartao" data-leitura data-obrigatoria id="nota-acessibilidade" hidden>
       <div class="cabeca">
         <legend>♿ Os recursos de acessibilidade funcionaram bem para você? <span class="obrig" aria-hidden="true">*</span></legend>
         <button type="button" class="btn-ouvir" data-ouvir>🔊 Ouvir</button>
       </div>
-      <p class="dica">Tamanho do texto, alto contraste, leitura da página e tradutor de Libras (VLibras). 1 = não funcionaram · 5 = funcionaram muito bem. Se não usou, avalie pelo que viu.</p>
+      <p class="dica">Tamanho do texto, alto contraste, leitura da página e tradutor de Libras (VLibras). 1 = não funcionaram · 5 = funcionaram muito bem.</p>
       <div class="estrelas" data-estrelas="entry.497635790"></div>
       <p class="erro-msg" role="alert">Escolha de 1 a 5 estrelas 🙂</p>
     </fieldset>
@@ -462,6 +477,22 @@
 
   function limparErro(el) { el.closest('.cartao').classList.remove('com-erro'); }
 
+  /* ---------- Fluxo da acessibilidade (igual às seções do Google Forms) ----------
+     Sim → mostra a nota de 1 a 5 (seção 2 do Forms) · Não → pula direto para o resto (seção 3) */
+  const boxUsou = document.getElementById('usou-acessibilidade');
+  const cartaoNota = document.getElementById('nota-acessibilidade');
+  const respostaUsou = () => { const r = boxUsou.querySelector('input:checked'); return r ? r.value : ''; };
+  function atualizarFluxo() {
+    const mostrar = respostaUsou() === 'Sim';
+    cartaoNota.hidden = !mostrar;
+    if (!mostrar) {
+      cartaoNota.classList.remove('com-erro');
+      cartaoNota.querySelectorAll('input:checked').forEach((r) => { r.checked = false; });
+      cartaoNota.querySelector('.estrelas').dispatchEvent(new Event('change'));
+    }
+  }
+  boxUsou.addEventListener('change', atualizarFluxo);
+
   /* ---------- Leitura em voz alta ---------- */
   const voz = 'speechSynthesis' in window ? window.speechSynthesis : null;
   let vozPt = null;
@@ -575,6 +606,7 @@
     pararTudo();
     let primeiroErro = null;
     form.querySelectorAll('[data-obrigatoria]').forEach((c) => {
+      if (c.hidden) { c.classList.remove('com-erro'); return; }
       const ok = !!c.querySelector('input:checked');
       c.classList.toggle('com-erro', !ok);
       if (!ok && !primeiroErro) primeiroErro = c;
@@ -588,6 +620,9 @@
 
     const dados = new URLSearchParams();
     new FormData(form).forEach((v, k) => { if (String(v).trim() !== '') dados.append(k, v); });
+    // O Forms agora tem 3 seções. O pageHistory diz por quais seções a pessoa passou,
+    // senão o Google descarta as respostas das seções 2 e 3.
+    dados.append('pageHistory', respostaUsou() === 'Sim' ? '0,1,2' : '0,2');
 
     btnEnviar.disabled = true; btnEnviar.textContent = 'Enviando…';
     try {
@@ -607,6 +642,7 @@
   document.getElementById('btn-outra').addEventListener('click', () => {
     form.reset();
     document.querySelectorAll('.estrelas label').forEach((l) => l.classList.remove('acesa'));
+    atualizarFluxo();
     document.body.classList.remove('enviado');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   });

@@ -33,6 +33,19 @@ e as opções de múltipla escolha precisam ter **exatamente o mesmo texto**, co
 - Mudar só o **título** ou a **dica** de uma pergunta não quebra nada.
 - O formulário precisa continuar **publicado e aceitando respostas**.
 
+## Seções do formulário (fluxo da acessibilidade)
+
+O Google Forms tem 3 seções:
+
+1. Nome, comunidade, as três notas e "♿ Você usou algum recurso de acessibilidade do Pet Source?" (`entry.1021611796`, opções `Sim` / `Não`).
+2. Só para quem respondeu **Sim**: "♿ Os recursos de acessibilidade funcionaram bem para você?" (`entry.497635790`).
+3. Funcionalidade mais útil, indicaria e sugestão.
+
+Na página, a nota da acessibilidade só aparece quando a pessoa marca **Sim**. No envio, a página manda
+também o campo `pageHistory` (`0,1,2` para Sim e `0,2` para Não). Ele informa ao Google por quais seções
+a pessoa passou. Sem ele, o Google descarta as respostas das seções 2 e 3. Se você criar ou apagar
+seções no Forms, ajuste esse campo no `index.html`.
+
 ## Testar antes do dia
 
 Abra a página publicada, responda uma vez e confira se a resposta apareceu na aba **Respostas** do Google Forms.
