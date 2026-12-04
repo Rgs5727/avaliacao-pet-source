@@ -51,7 +51,6 @@
   }
 
   * { box-sizing: border-box; }
-  [hidden] { display: none !important; }
   html { font-size: calc(100% * var(--escala)); }
   body {
     margin: 0;
@@ -231,6 +230,71 @@
 
   footer { text-align: center; color: var(--texto-cinza); font-size: .82rem; margin-top: 2rem; }
 
+  /* ================= Bichinhos (decorativos, calmos) =================
+     Pensado para pessoas com TEA: movimentos lentos e repetitivos, sem piscar,
+     sem som, longe dos campos, e um botão para pausar tudo. */
+  main { position: relative; z-index: 1; }
+
+  /* Pássaros no fundo da página */
+  .ceu { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+  .passaro { position: absolute; left: -80px; width: 54px; animation: voar linear infinite; }
+  .passaro svg { width: 100%; display: block; overflow: visible; animation: flutuar 4.5s ease-in-out infinite; }
+  .passaro .asa { transform-box: fill-box; transform-origin: 80% 90%; animation: bater .9s ease-in-out infinite; }
+  .capa { position: relative; }
+  .ceu-capa { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+  .ceu-capa .passaro { width: 40px; }
+  @keyframes voar { from { left: -80px; } to { left: calc(100% + 30px); } }
+  @keyframes flutuar { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+  @keyframes bater { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(-.55); } }
+
+  /* Gato e cachorro acenando */
+  .turma { display: flex; align-items: flex-end; justify-content: center; gap: .5rem; margin-top: 1.1rem; }
+  .turma .pet { width: 118px; height: auto; flex: none; overflow: visible; }
+  .balao {
+    position: relative; align-self: center; margin-bottom: 2.2rem;
+    background: var(--superficie); border: 2px solid var(--caramelo-claro); border-radius: 18px;
+    padding: .55rem .9rem; font-family: var(--font-display); font-weight: 600; color: var(--marrom-escuro);
+    box-shadow: var(--sombra); text-align: center; line-height: 1.25; max-width: 13rem;
+  }
+  .balao::after {
+    content: ""; position: absolute; left: 50%; bottom: -9px; width: 14px; height: 14px;
+    background: var(--superficie); border-right: 2px solid var(--caramelo-claro); border-bottom: 2px solid var(--caramelo-claro);
+    transform: translateX(-50%) rotate(45deg);
+  }
+  body.alto-contraste .balao { color: var(--texto); }
+
+  .pet .braco { transform-box: view-box; animation: acenar 3.6s ease-in-out infinite; }
+  .gato .braco { transform-origin: 92px 100px; }
+  .cachorro .braco { transform-origin: 48px 100px; animation-name: acenar-esq; animation-delay: .4s; }
+  .pet .cabeca { transform-box: view-box; transform-origin: 70px 92px; animation: inclinar 5s ease-in-out infinite; }
+  .pet .olhos { transform-box: fill-box; transform-origin: center; animation: piscar 6s ease-in-out infinite; }
+  .pet .rabo { transform-box: view-box; animation: abanar 1.6s ease-in-out infinite; }
+  .gato .rabo { transform-origin: 98px 118px; }
+  .cachorro .rabo { transform-origin: 42px 112px; }
+  @keyframes acenar {
+    0%, 55%, 100% { transform: rotate(0); }
+    12% { transform: rotate(-24deg); } 24% { transform: rotate(10deg); }
+    36% { transform: rotate(-24deg); } 46% { transform: rotate(6deg); }
+  }
+  @keyframes acenar-esq {
+    0%, 55%, 100% { transform: rotate(0); }
+    12% { transform: rotate(24deg); } 24% { transform: rotate(-10deg); }
+    36% { transform: rotate(24deg); } 46% { transform: rotate(-6deg); }
+  }
+  @keyframes inclinar { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-4deg); } }
+  @keyframes piscar { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.15); } }
+  @keyframes abanar { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(12deg); } }
+
+  /* Gatinho espiando por cima do último cartão */
+  .espiando { position: absolute; top: -46px; right: 28px; width: 92px; pointer-events: none; }
+  .espiando svg { display: block; width: 100%; overflow: visible; animation: espiar 5s ease-in-out infinite; }
+  @keyframes espiar { 0%, 100% { transform: translateY(6px); } 45%, 70% { transform: translateY(0); } }
+
+  /* Modo calmo: pausa todos os bichinhos */
+  body.calmo .passaro, body.calmo .passaro *, body.calmo .pet *, body.calmo .espiando svg {
+    animation-play-state: paused !important;
+  }
+
   @media (max-width: 560px) {
     .cartao { padding: 1.2rem 1.1rem; }
     .cabeca { flex-direction: column; }
@@ -239,8 +303,11 @@
     .barra-interna { padding: .5rem .75rem; }
     .ferramentas { flex-wrap: nowrap; overflow-x: auto; width: 100%; gap: .3rem; scrollbar-width: none; }
     .ferramentas::-webkit-scrollbar { display: none; }
-    .btn-ferramenta { flex: none; padding: .4rem .6rem; font-size: .78rem; }
+    .btn-ferramenta { flex: none; padding: .4rem .5rem; font-size: .76rem; }
     .so-largo { display: none; }
+    .turma .pet { width: 92px; }
+    .balao { font-size: .9rem; padding: .5rem .7rem; }
+    .espiando { width: 76px; top: -38px; right: 16px; }
   }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { transition: none !important; animation: none !important; }
@@ -249,6 +316,7 @@
 </head>
 <body>
 <a class="pular" href="#formulario">Pular para as perguntas</a>
+<div class="ceu" aria-hidden="true" data-passaros="4"></div>
 
 <header class="barra">
   <div class="barra-interna">
@@ -259,12 +327,14 @@
       <button type="button" class="btn-ferramenta" id="btn-menor" aria-label="Diminuir o texto">A−</button>
       <button type="button" class="btn-ferramenta" id="btn-maior" aria-label="Aumentar o texto">A+</button>
       <button type="button" class="btn-ferramenta" id="btn-contraste" aria-pressed="false" aria-label="Alto contraste">◐<span class="so-largo"> Contraste</span></button>
+      <button type="button" class="btn-ferramenta" id="btn-animacoes" aria-pressed="false" aria-label="Pausar animações">⏸<span class="so-largo" id="txt-animacoes"> Pausar animações</span></button>
     </div>
   </div>
 </header>
 
 <main>
   <div class="capa">
+    <div class="ceu-capa" aria-hidden="true" data-passaros="2"></div>
     <img src="imagens/cabecalho.jpg" alt="Ilustração de seis pessoas sorrindo num parque, cada uma com seu pet: um gato, um cachorro, um papagaio, uma cobra, um coelho e um porquinho-da-índia.">
   </div>
 
@@ -277,7 +347,12 @@
     <p>O Pet Source é uma plataforma comunitária que ajuda tutores a reencontrarem seus pets perdidos e conecta quem encontrou um bichinho com a família dele.</p>
     <p>🐾 Conta pra gente como foi a sua visita: leva menos de 2 minutos e só se identifica quem quiser.</p>
     <div class="dicas">
-      <strong>♿ Feito para todo mundo:</strong> toque em <strong>🔊 Ouvir</strong> em qualquer pergunta para escutá-la, use <strong>🤟 Libras</strong> para ver o avatar do VLibras traduzir o texto, e ajuste o tamanho da letra ou o contraste lá em cima.
+      <strong>♿ Feito para todo mundo:</strong> toque em <strong>🔊 Ouvir</strong> em qualquer pergunta para escutá-la, use <strong>🤟 Libras</strong> para ver o avatar do VLibras traduzir o texto, e ajuste o tamanho da letra ou o contraste lá em cima. Se os bichinhos em movimento incomodarem, toque em <strong>⏸</strong> para deixar tudo parado.
+    </div>
+    <div class="turma" aria-hidden="true">
+      <span data-pet="gato"></span>
+      <div class="balao">Oi! Que bom que você veio! 👋</div>
+      <span data-pet="cachorro"></span>
     </div>
     <p class="dica" style="margin-top:.9rem"><span class="obrig">*</span> indica pergunta obrigatória</p>
   </section>
@@ -338,26 +413,12 @@
       <p class="erro-msg" role="alert">Escolha de 1 a 5 estrelas 🙂</p>
     </fieldset>
 
-    <!-- 6. Usou acessibilidade? (Sim mostra a nota; Não pula) -->
     <fieldset class="cartao" data-leitura data-obrigatoria>
-      <div class="cabeca">
-        <legend>♿ Você usou algum recurso de acessibilidade do Pet Source? <span class="obrig" aria-hidden="true">*</span></legend>
-        <button type="button" class="btn-ouvir" data-ouvir>🔊 Ouvir</button>
-      </div>
-      <div class="opcoes" data-opcoes="entry.1021611796" id="usou-acessibilidade">
-        <span data-op>Sim</span>
-        <span data-op>Não</span>
-      </div>
-      <p class="erro-msg" role="alert">Escolha uma opção 🙂</p>
-    </fieldset>
-
-    <!-- 6b. Nota da acessibilidade: só aparece para quem respondeu "Sim" -->
-    <fieldset class="cartao" data-leitura data-obrigatoria id="nota-acessibilidade" hidden>
       <div class="cabeca">
         <legend>♿ Os recursos de acessibilidade funcionaram bem para você? <span class="obrig" aria-hidden="true">*</span></legend>
         <button type="button" class="btn-ouvir" data-ouvir>🔊 Ouvir</button>
       </div>
-      <p class="dica">Tamanho do texto, alto contraste, leitura da página e tradutor de Libras (VLibras). 1 = não funcionaram · 5 = funcionaram muito bem.</p>
+      <p class="dica">Tamanho do texto, alto contraste, leitura da página e tradutor de Libras (VLibras). 1 = não funcionaram · 5 = funcionaram muito bem. Se não usou, avalie pelo que viu.</p>
       <div class="estrelas" data-estrelas="entry.497635790"></div>
       <p class="erro-msg" role="alert">Escolha de 1 a 5 estrelas 🙂</p>
     </fieldset>
@@ -395,6 +456,7 @@
 
     <!-- 9. Sugestão -->
     <div class="cartao" data-leitura>
+      <div class="espiando" aria-hidden="true" data-pet="espiando"></div>
       <div class="cabeca">
         <label class="rotulo" for="sugestao">✍️ Tem alguma ideia para deixar o Pet Source ainda melhor?</label>
         <button type="button" class="btn-ouvir" data-ouvir>🔊 Ouvir</button>
@@ -410,7 +472,11 @@
   </form>
 
   <section class="cartao obrigado" data-leitura aria-live="polite">
-    <div class="patas" aria-hidden="true">🐾🧡</div>
+    <div class="turma" aria-hidden="true" style="margin-top:0">
+      <span data-pet="gato"></span>
+      <div class="balao">Tchau! Volte sempre 🧡</div>
+      <span data-pet="cachorro"></span>
+    </div>
     <h2 tabindex="-1" id="titulo-obrigado">Obrigado pela sua avaliação!</h2>
     <p>Cada resposta ajuda o Pet Source a levar mais bichinhos de volta para casa.</p>
     <button type="button" class="btn-ferramenta" id="btn-outra">Enviar outra resposta</button>
@@ -435,6 +501,137 @@
 
 <script>
 (() => {
+  /* ---------- Bichinhos desenhados em SVG ---------- */
+  const L = '#5A3F2B';            // contorno marrom, como as ilustrações do site
+  const BOCHECHA = '#F48C8C';
+  const SVG_GATO = `
+<svg class="pet gato" viewBox="0 0 140 140" focusable="false">
+  <path class="rabo" d="M98 118 C126 116 130 86 112 78" fill="none" stroke="${L}" stroke-width="13" stroke-linecap="round"/>
+  <path class="rabo" d="M98 118 C126 116 130 86 112 78" fill="none" stroke="#F2A65A" stroke-width="8" stroke-linecap="round"/>
+  <ellipse cx="68" cy="108" rx="32" ry="24" fill="#F2A65A" stroke="${L}" stroke-width="2.5"/>
+  <ellipse cx="68" cy="114" rx="17" ry="13" fill="#FCE4C6"/>
+  <ellipse cx="52" cy="129" rx="10" ry="6.5" fill="#F2A65A" stroke="${L}" stroke-width="2.5"/>
+  <ellipse cx="82" cy="129" rx="10" ry="6.5" fill="#F2A65A" stroke="${L}" stroke-width="2.5"/>
+  <g class="cabeca">
+    <path d="M37 52 L41 17 L66 38 Z" fill="#F2A65A" stroke="${L}" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M43 44 L45 27 L58 38 Z" fill="#F7B5B5"/>
+    <path d="M99 52 L95 17 L70 38 Z" fill="#F2A65A" stroke="${L}" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M93 44 L91 27 L78 38 Z" fill="#F7B5B5"/>
+    <circle cx="68" cy="60" r="33" fill="#F2A65A" stroke="${L}" stroke-width="2.5"/>
+    <path d="M59 30 q9 7 18 0 M62 38 q6 4 12 0" fill="none" stroke="#D9822B" stroke-width="3.5" stroke-linecap="round"/>
+    <g class="olhos"><ellipse cx="55" cy="60" rx="4.5" ry="5.5" fill="#3A2A20"/><ellipse cx="81" cy="60" rx="4.5" ry="5.5" fill="#3A2A20"/>
+      <circle cx="56.6" cy="58" r="1.7" fill="#fff"/><circle cx="82.6" cy="58" r="1.7" fill="#fff"/></g>
+    <ellipse cx="46" cy="70" rx="6" ry="3.5" fill="${BOCHECHA}" opacity=".55"/><ellipse cx="90" cy="70" rx="6" ry="3.5" fill="${BOCHECHA}" opacity=".55"/>
+    <path d="M64.5 67 h7 l-3.5 4 z" fill="#E87C8A"/>
+    <path d="M62 73 q3 4 6 0 q3 4 6 0" fill="none" stroke="${L}" stroke-width="2" stroke-linecap="round"/>
+    <path d="M38 66 L26 63 M38 71 L26 72 M98 66 L110 63 M98 71 L110 72" stroke="${L}" stroke-width="1.5" stroke-linecap="round" opacity=".55"/>
+  </g>
+  <g class="braco">
+    <path d="M90 102 C100 92 106 80 108 68" fill="none" stroke="${L}" stroke-width="17" stroke-linecap="round"/>
+    <path d="M90 102 C100 92 106 80 108 68" fill="none" stroke="#F2A65A" stroke-width="12" stroke-linecap="round"/>
+    <circle cx="108" cy="62" r="10.5" fill="#F2A65A" stroke="${L}" stroke-width="2.5"/>
+    <circle cx="108" cy="65" r="3.4" fill="#F7B5B5"/><circle cx="102.5" cy="58" r="2" fill="#F7B5B5"/>
+    <circle cx="108" cy="55.5" r="2" fill="#F7B5B5"/><circle cx="113.5" cy="58" r="2" fill="#F7B5B5"/>
+  </g>
+</svg>`;
+
+  const SVG_CACHORRO = `
+<svg class="pet cachorro" viewBox="0 0 140 140" focusable="false">
+  <path class="rabo" d="M42 112 C18 110 14 90 26 82" fill="none" stroke="${L}" stroke-width="13" stroke-linecap="round"/>
+  <path class="rabo" d="M42 112 C18 110 14 90 26 82" fill="none" stroke="#E3B67F" stroke-width="8" stroke-linecap="round"/>
+  <ellipse cx="72" cy="108" rx="32" ry="24" fill="#E3B67F" stroke="${L}" stroke-width="2.5"/>
+  <ellipse cx="72" cy="114" rx="17" ry="13" fill="#FFF3E0"/>
+  <ellipse cx="58" cy="129" rx="10" ry="6.5" fill="#E3B67F" stroke="${L}" stroke-width="2.5"/>
+  <ellipse cx="88" cy="129" rx="10" ry="6.5" fill="#E3B67F" stroke="${L}" stroke-width="2.5"/>
+  <g class="cabeca">
+    <circle cx="70" cy="60" r="33" fill="#E3B67F" stroke="${L}" stroke-width="2.5"/>
+    <ellipse cx="83" cy="52" rx="11" ry="9" fill="#C98B4A" opacity=".75"/>
+    <ellipse cx="38" cy="58" rx="11" ry="23" transform="rotate(18 38 58)" fill="#A85F1B" stroke="${L}" stroke-width="2.5"/>
+    <ellipse cx="102" cy="58" rx="11" ry="23" transform="rotate(-18 102 58)" fill="#A85F1B" stroke="${L}" stroke-width="2.5"/>
+    <g class="olhos"><ellipse cx="57" cy="56" rx="4.5" ry="5.5" fill="#3A2A20"/><ellipse cx="83" cy="56" rx="4.5" ry="5.5" fill="#3A2A20"/>
+      <circle cx="58.6" cy="54" r="1.7" fill="#fff"/><circle cx="84.6" cy="54" r="1.7" fill="#fff"/></g>
+    <ellipse cx="70" cy="74" rx="15" ry="11" fill="#FFF3E0"/>
+    <ellipse cx="70" cy="68.5" rx="6.5" ry="4.5" fill="#3A2A20"/>
+    <path d="M70 73 v3.5 M63.5 76 q6.5 5 13 0" fill="none" stroke="${L}" stroke-width="2" stroke-linecap="round"/>
+    <path d="M67 78.5 q3 8 6 0 z" fill="#F48C8C"/>
+    <ellipse cx="49" cy="70" rx="6" ry="3.5" fill="${BOCHECHA}" opacity=".5"/><ellipse cx="91" cy="70" rx="6" ry="3.5" fill="${BOCHECHA}" opacity=".5"/>
+  </g>
+  <g class="braco">
+    <path d="M50 102 C40 92 34 80 32 68" fill="none" stroke="${L}" stroke-width="17" stroke-linecap="round"/>
+    <path d="M50 102 C40 92 34 80 32 68" fill="none" stroke="#E3B67F" stroke-width="12" stroke-linecap="round"/>
+    <circle cx="32" cy="62" r="10.5" fill="#E3B67F" stroke="${L}" stroke-width="2.5"/>
+    <circle cx="32" cy="65" r="3.4" fill="#A85F1B" opacity=".55"/><circle cx="26.5" cy="58" r="2" fill="#A85F1B" opacity=".55"/>
+    <circle cx="32" cy="55.5" r="2" fill="#A85F1B" opacity=".55"/><circle cx="37.5" cy="58" r="2" fill="#A85F1B" opacity=".55"/>
+  </g>
+</svg>`;
+
+  // Gatinho cinza espiando por cima do cartão (só cabeça e patinhas)
+  const SVG_ESPIANDO = `
+<svg viewBox="0 0 100 60" focusable="false">
+  <path d="M22 34 L24 6 L44 22 Z M78 34 L76 6 L56 22 Z" fill="#B8BEC7" stroke="${L}" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M27 27 L28 14 L38 22 Z M73 27 L72 14 L62 22 Z" fill="#F7B5B5"/>
+  <path d="M18 60 C18 30 30 16 50 16 C70 16 82 30 82 60 Z" fill="#B8BEC7" stroke="${L}" stroke-width="2.5"/>
+  <ellipse cx="39" cy="40" rx="4" ry="5" fill="#3A2A20"/><ellipse cx="61" cy="40" rx="4" ry="5" fill="#3A2A20"/>
+  <circle cx="40.4" cy="38" r="1.5" fill="#fff"/><circle cx="62.4" cy="38" r="1.5" fill="#fff"/>
+  <path d="M47 47 h6 l-3 3.5 z" fill="#E87C8A"/>
+  <ellipse cx="31" cy="50" rx="5" ry="3" fill="${BOCHECHA}" opacity=".5"/><ellipse cx="69" cy="50" rx="5" ry="3" fill="${BOCHECHA}" opacity=".5"/>
+  <ellipse cx="26" cy="58" rx="9" ry="6" fill="#B8BEC7" stroke="${L}" stroke-width="2.5"/>
+  <ellipse cx="74" cy="58" rx="9" ry="6" fill="#B8BEC7" stroke="${L}" stroke-width="2.5"/>
+</svg>`;
+
+  const CORES_PASSARO = [['#7FB7E6', '#5E97C9'], ['#8CCB8C', '#5FA65F'], ['#F2A65A', '#D9822B'], ['#E6A3C8', '#C97FA8']];
+  const svgPassaro = ([corpo, asa]) => `
+<svg viewBox="0 0 60 40" focusable="false">
+  <path d="M14 26 L4 22 L6 30 Z" fill="${asa}"/>
+  <ellipse cx="28" cy="25" rx="13" ry="9" fill="${corpo}" stroke="${L}" stroke-width="1.8"/>
+  <circle cx="40" cy="18" r="7" fill="${corpo}" stroke="${L}" stroke-width="1.8"/>
+  <path d="M46.5 16.5 L53 18.5 L46.5 21 Z" fill="#F2B33D" stroke="${L}" stroke-width="1.2" stroke-linejoin="round"/>
+  <circle cx="42" cy="16.5" r="1.6" fill="#3A2A20"/>
+  <ellipse cx="38" cy="21.5" rx="2.2" ry="1.4" fill="${BOCHECHA}" opacity=".6"/>
+  <path class="asa" d="M30 22 C24 6 12 4 8 10 C16 13 22 17 30 22 Z" fill="${asa}" stroke="${L}" stroke-width="1.6" stroke-linejoin="round"/>
+</svg>`;
+
+  document.querySelectorAll('[data-pet="gato"]').forEach((el) => { el.outerHTML = SVG_GATO; });
+  document.querySelectorAll('[data-pet="cachorro"]').forEach((el) => { el.outerHTML = SVG_CACHORRO; });
+  document.querySelectorAll('[data-pet="espiando"]').forEach((el) => { el.innerHTML = SVG_ESPIANDO; });
+
+  // Cada pássaro tem altura, velocidade e cor próprias, sempre devagar
+  document.querySelectorAll('[data-passaros]').forEach((ceu) => {
+    const n = +ceu.dataset.passaros;
+    const naCapa = ceu.classList.contains('ceu-capa');
+    for (let i = 0; i < n; i++) {
+      const p = document.createElement('div');
+      p.className = 'passaro';
+      p.innerHTML = svgPassaro(CORES_PASSARO[(i + (naCapa ? 1 : 0)) % CORES_PASSARO.length]);
+      const duracao = naCapa ? 26 + i * 9 : 38 + i * 7;
+      p.style.top = naCapa ? (8 + i * 22) + '%' : (10 + i * 19) + '%';
+      p.style.animationDuration = duracao + 's';
+      p.style.animationDelay = (-duracao * (0.15 + i * 0.27)) + 's';   // já começam espalhados pela tela
+      p.querySelector('svg').style.animationDelay = (-i * 1.3) + 's';
+      p.querySelector('.asa').style.animationDelay = (-i * .35) + 's';
+      ceu.appendChild(p);
+    }
+  });
+
+  /* ---------- Pausar animações (modo calmo) ---------- */
+  const btnAnim = document.getElementById('btn-animacoes');
+  const txtAnim = document.getElementById('txt-animacoes');
+  const reduzir = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const salvo = localStorage.getItem('petsource-calmo');
+  const aplicarCalmo = (on) => {
+    document.body.classList.toggle('calmo', on);
+    btnAnim.setAttribute('aria-pressed', String(on));
+    btnAnim.firstChild.nodeValue = on ? '▶' : '⏸';
+    txtAnim.textContent = on ? ' Ligar animações' : ' Pausar animações';
+    btnAnim.setAttribute('aria-label', on ? 'Ligar animações' : 'Pausar animações');
+  };
+  aplicarCalmo(salvo === null ? reduzir : salvo === '1');
+  btnAnim.addEventListener('click', () => {
+    const on = !document.body.classList.contains('calmo');
+    aplicarCalmo(on);
+    try { localStorage.setItem('petsource-calmo', on ? '1' : '0'); } catch (e) {}
+  });
+
   const FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSdYZzsJgz1suM-EuZv8YoNd98Ne1dT0IXDZ24tAyGGn3AxdRw/formResponse';
   const ESTRELA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z" stroke-linejoin="round"/></svg>';
   const aviso = document.getElementById('aviso');
@@ -476,22 +673,6 @@
   });
 
   function limparErro(el) { el.closest('.cartao').classList.remove('com-erro'); }
-
-  /* ---------- Fluxo da acessibilidade (igual às seções do Google Forms) ----------
-     Sim → mostra a nota de 1 a 5 (seção 2 do Forms) · Não → pula direto para o resto (seção 3) */
-  const boxUsou = document.getElementById('usou-acessibilidade');
-  const cartaoNota = document.getElementById('nota-acessibilidade');
-  const respostaUsou = () => { const r = boxUsou.querySelector('input:checked'); return r ? r.value : ''; };
-  function atualizarFluxo() {
-    const mostrar = respostaUsou() === 'Sim';
-    cartaoNota.hidden = !mostrar;
-    if (!mostrar) {
-      cartaoNota.classList.remove('com-erro');
-      cartaoNota.querySelectorAll('input:checked').forEach((r) => { r.checked = false; });
-      cartaoNota.querySelector('.estrelas').dispatchEvent(new Event('change'));
-    }
-  }
-  boxUsou.addEventListener('change', atualizarFluxo);
 
   /* ---------- Leitura em voz alta ---------- */
   const voz = 'speechSynthesis' in window ? window.speechSynthesis : null;
@@ -606,7 +787,6 @@
     pararTudo();
     let primeiroErro = null;
     form.querySelectorAll('[data-obrigatoria]').forEach((c) => {
-      if (c.hidden) { c.classList.remove('com-erro'); return; }
       const ok = !!c.querySelector('input:checked');
       c.classList.toggle('com-erro', !ok);
       if (!ok && !primeiroErro) primeiroErro = c;
@@ -620,9 +800,6 @@
 
     const dados = new URLSearchParams();
     new FormData(form).forEach((v, k) => { if (String(v).trim() !== '') dados.append(k, v); });
-    // O Forms agora tem 3 seções. O pageHistory diz por quais seções a pessoa passou,
-    // senão o Google descarta as respostas das seções 2 e 3.
-    dados.append('pageHistory', respostaUsou() === 'Sim' ? '0,1,2' : '0,2');
 
     btnEnviar.disabled = true; btnEnviar.textContent = 'Enviando…';
     try {
@@ -642,7 +819,6 @@
   document.getElementById('btn-outra').addEventListener('click', () => {
     form.reset();
     document.querySelectorAll('.estrelas label').forEach((l) => l.classList.remove('acesa'));
-    atualizarFluxo();
     document.body.classList.remove('enviado');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   });
