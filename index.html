@@ -237,12 +237,16 @@
 
   /* Pássaros no fundo da página */
   .ceu { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
-  .passaro { position: absolute; left: -80px; width: 54px; animation: voar linear infinite; }
+  .passaro { position: absolute; left: -80px; width: 66px; animation: voar linear infinite; }
+  .passaro.beija-flor { width: 50px; }
+  .passaro.beija-flor .asa { animation-duration: .6s; }
+  .passaro .asa-tras { animation-delay: -.08s; }
   .passaro svg { width: 100%; display: block; overflow: visible; animation: flutuar 4.5s ease-in-out infinite; }
-  .passaro .asa { transform-box: fill-box; transform-origin: 80% 90%; animation: bater .9s ease-in-out infinite; }
+  .passaro .asa { transform-box: fill-box; transform-origin: 97% 92%; animation: bater 1s ease-in-out infinite; }
   .capa { position: relative; }
   .ceu-capa { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
-  .ceu-capa .passaro { width: 40px; }
+  .ceu-capa .passaro { width: 48px; }
+  .ceu-capa .passaro.beija-flor { width: 38px; }
   @keyframes voar { from { left: -80px; } to { left: calc(100% + 30px); } }
   @keyframes flutuar { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
   @keyframes bater { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(-.55); } }
@@ -501,95 +505,157 @@
 
 <script>
 (() => {
-  /* ---------- Bichinhos desenhados em SVG ---------- */
-  const L = '#5A3F2B';            // contorno marrom, como as ilustrações do site
-  const BOCHECHA = '#F48C8C';
+  /* ---------- Bichinhos desenhados em SVG (estilo natural) ---------- */
+  // Gradientes compartilhados: ficam num SVG invisível no topo da página
+  const DEFS = `
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+  <radialGradient id="pg-gato" cx="40%" cy="30%" r="80%"><stop offset="0" stop-color="#F7C78C"/><stop offset=".55" stop-color="#E39A4E"/><stop offset="1" stop-color="#B0662A"/></radialGradient>
+  <radialGradient id="pg-cinza" cx="40%" cy="30%" r="80%"><stop offset="0" stop-color="#D9DDE2"/><stop offset=".6" stop-color="#A9B0B9"/><stop offset="1" stop-color="#7B828C"/></radialGradient>
+  <radialGradient id="pg-branco" cx="50%" cy="35%" r="75%"><stop offset="0" stop-color="#FFFDF8"/><stop offset="1" stop-color="#E9DCCB"/></radialGradient>
+  <radialGradient id="pg-olho-gato" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="#EAF29A"/><stop offset=".6" stop-color="#A8C23E"/><stop offset="1" stop-color="#5C7A1E"/></radialGradient>
+  <radialGradient id="pg-olho-cao" cx="45%" cy="40%" r="60%"><stop offset="0" stop-color="#B9773A"/><stop offset=".7" stop-color="#6B3F1C"/><stop offset="1" stop-color="#3A2210"/></radialGradient>
+  <radialGradient id="pg-cao" cx="40%" cy="30%" r="80%"><stop offset="0" stop-color="#F4D3A0"/><stop offset=".55" stop-color="#D9A262"/><stop offset="1" stop-color="#A66C35"/></radialGradient>
+  <linearGradient id="pg-orelha-cao" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B7773C"/><stop offset="1" stop-color="#7A4620"/></linearGradient>
+  <radialGradient id="pg-chao" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#5A3F2B" stop-opacity=".22"/><stop offset="1" stop-color="#5A3F2B" stop-opacity="0"/></radialGradient>
+</defs></svg>`;
+  document.body.insertAdjacentHTML('afterbegin', DEFS);
+
+  const LISTRA = '#A65E22';
   const SVG_GATO = `
 <svg class="pet gato" viewBox="0 0 140 140" focusable="false">
-  <path class="rabo" d="M98 118 C126 116 130 86 112 78" fill="none" stroke="${L}" stroke-width="13" stroke-linecap="round"/>
-  <path class="rabo" d="M98 118 C126 116 130 86 112 78" fill="none" stroke="#F2A65A" stroke-width="8" stroke-linecap="round"/>
-  <ellipse cx="68" cy="108" rx="32" ry="24" fill="#F2A65A" stroke="${L}" stroke-width="2.5"/>
-  <ellipse cx="68" cy="114" rx="17" ry="13" fill="#FCE4C6"/>
-  <ellipse cx="52" cy="129" rx="10" ry="6.5" fill="#F2A65A" stroke="${L}" stroke-width="2.5"/>
-  <ellipse cx="82" cy="129" rx="10" ry="6.5" fill="#F2A65A" stroke="${L}" stroke-width="2.5"/>
+  <ellipse cx="72" cy="133" rx="44" ry="5" fill="url(#pg-chao)"/>
+  <g class="rabo">
+    <path d="M94 126 C118 128 132 114 128 96 C126 88 119 86 117 92 C122 106 112 118 92 119 Z" fill="url(#pg-gato)"/>
+    <path d="M112 118 l4 -5 M120 111 l5 -3 M124 102 l5 0" stroke="${LISTRA}" stroke-width="2.4" stroke-linecap="round" opacity=".7"/>
+  </g>
+  <path d="M44 131 C37 108 44 86 58 79 L82 79 C96 86 103 108 96 131 Z" fill="url(#pg-gato)"/>
+  <path d="M46 104 q6 -3 11 2 M44 115 q6 -3 11 2 M94 104 q-6 -3 -11 2 M96 115 q-6 -3 -11 2" fill="none" stroke="${LISTRA}" stroke-width="2.6" stroke-linecap="round" opacity=".6"/>
+  <path d="M58 82 C62 99 78 99 82 82 C80 104 75 118 70 121 C65 118 60 104 58 82 Z" fill="url(#pg-branco)"/>
+  <path d="M58 98 C56 111 56 123 57 131 L67 131 C67 120 66 109 66 98 Z" fill="url(#pg-gato)"/>
+  <ellipse cx="62" cy="131" rx="7" ry="3.6" fill="url(#pg-branco)"/>
+  <path d="M60 131 v2 M63.5 131 v2" stroke="#C9B49B" stroke-width="1" stroke-linecap="round"/>
   <g class="cabeca">
-    <path d="M37 52 L41 17 L66 38 Z" fill="#F2A65A" stroke="${L}" stroke-width="2.5" stroke-linejoin="round"/>
-    <path d="M43 44 L45 27 L58 38 Z" fill="#F7B5B5"/>
-    <path d="M99 52 L95 17 L70 38 Z" fill="#F2A65A" stroke="${L}" stroke-width="2.5" stroke-linejoin="round"/>
-    <path d="M93 44 L91 27 L78 38 Z" fill="#F7B5B5"/>
-    <circle cx="68" cy="60" r="33" fill="#F2A65A" stroke="${L}" stroke-width="2.5"/>
-    <path d="M59 30 q9 7 18 0 M62 38 q6 4 12 0" fill="none" stroke="#D9822B" stroke-width="3.5" stroke-linecap="round"/>
-    <g class="olhos"><ellipse cx="55" cy="60" rx="4.5" ry="5.5" fill="#3A2A20"/><ellipse cx="81" cy="60" rx="4.5" ry="5.5" fill="#3A2A20"/>
-      <circle cx="56.6" cy="58" r="1.7" fill="#fff"/><circle cx="82.6" cy="58" r="1.7" fill="#fff"/></g>
-    <ellipse cx="46" cy="70" rx="6" ry="3.5" fill="${BOCHECHA}" opacity=".55"/><ellipse cx="90" cy="70" rx="6" ry="3.5" fill="${BOCHECHA}" opacity=".55"/>
-    <path d="M64.5 67 h7 l-3.5 4 z" fill="#E87C8A"/>
-    <path d="M62 73 q3 4 6 0 q3 4 6 0" fill="none" stroke="${L}" stroke-width="2" stroke-linecap="round"/>
-    <path d="M38 66 L26 63 M38 71 L26 72 M98 66 L110 63 M98 71 L110 72" stroke="${L}" stroke-width="1.5" stroke-linecap="round" opacity=".55"/>
+    <path d="M43 54 L45 22 C50 20 61 33 65 40 Z" fill="url(#pg-gato)"/>
+    <path d="M48 48 L49 29 C52 30 57 36 60 41 Z" fill="#EDB3A4"/>
+    <path d="M50 44 l3 -6 M53 45 l3 -5" stroke="#FFF6EA" stroke-width=".9" stroke-linecap="round" opacity=".9"/>
+    <path d="M97 54 L95 22 C90 20 79 33 75 40 Z" fill="url(#pg-gato)"/>
+    <path d="M92 48 L91 29 C88 30 83 36 80 41 Z" fill="#EDB3A4"/>
+    <path d="M90 44 l-3 -6 M87 45 l-3 -5" stroke="#FFF6EA" stroke-width=".9" stroke-linecap="round" opacity=".9"/>
+    <path d="M70 30 C92 30 104 44 104 60 C104 70 100 77 94 82 L99 86 L88 85 C83 87 77 88 70 88 C63 88 57 87 52 85 L41 86 L46 82 C40 77 36 70 36 60 C36 44 48 30 70 30 Z" fill="url(#pg-gato)"/>
+    <path d="M62 34 L64 46 M70 32 V46 M78 34 L76 46 M38 57 q6 2 10 0 M39 64 q5 1 8 -1 M102 57 q-6 2 -10 0 M101 64 q-5 1 -8 -1" fill="none" stroke="${LISTRA}" stroke-width="2.4" stroke-linecap="round" opacity=".72"/>
+    <path d="M70 62 C79 62 85 68 85 75 C85 81 79 85 70 85 C61 85 55 81 55 75 C55 68 61 62 70 62 Z" fill="url(#pg-branco)"/>
+    <g class="olhos">
+      <path d="M49.5 58 C53.5 51.5 62 51.5 65.5 58 C62 63.5 53.5 63.5 49.5 58 Z" fill="url(#pg-olho-gato)" stroke="#3A2A20" stroke-width="1.3"/>
+      <ellipse cx="57.5" cy="58" rx="1.7" ry="4.4" fill="#17110C"/>
+      <circle cx="59.6" cy="55.8" r="1.3" fill="#fff"/>
+      <path d="M90.5 58 C86.5 51.5 78 51.5 74.5 58 C78 63.5 86.5 63.5 90.5 58 Z" fill="url(#pg-olho-gato)" stroke="#3A2A20" stroke-width="1.3"/>
+      <ellipse cx="82.5" cy="58" rx="1.7" ry="4.4" fill="#17110C"/>
+      <circle cx="84.6" cy="55.8" r="1.3" fill="#fff"/>
+    </g>
+    <path d="M65.5 68 h9 c0 3 -2.8 5.4 -4.5 6.4 c-1.7 -1 -4.5 -3.4 -4.5 -6.4 Z" fill="#D98A8A" stroke="#9A5A55" stroke-width=".8" stroke-linejoin="round"/>
+    <path d="M70 74.4 v2.8 M70 77.2 q-3 3 -6.2 1 M70 77.2 q3 3 6.2 1" fill="none" stroke="#6B4A3A" stroke-width="1.3" stroke-linecap="round"/>
+    <g fill="#8A7766" opacity=".55"><circle cx="61" cy="74" r=".7"/><circle cx="62.5" cy="77" r=".7"/><circle cx="79" cy="74" r=".7"/><circle cx="77.5" cy="77" r=".7"/></g>
+    <path d="M58 74 L34 69 M58 77 L33 78 M60 80 L37 87 M82 74 L106 69 M82 77 L107 78 M80 80 L103 87" stroke="#7D6B5C" stroke-width=".8" stroke-linecap="round" opacity=".55"/>
   </g>
   <g class="braco">
-    <path d="M90 102 C100 92 106 80 108 68" fill="none" stroke="${L}" stroke-width="17" stroke-linecap="round"/>
-    <path d="M90 102 C100 92 106 80 108 68" fill="none" stroke="#F2A65A" stroke-width="12" stroke-linecap="round"/>
-    <circle cx="108" cy="62" r="10.5" fill="#F2A65A" stroke="${L}" stroke-width="2.5"/>
-    <circle cx="108" cy="65" r="3.4" fill="#F7B5B5"/><circle cx="102.5" cy="58" r="2" fill="#F7B5B5"/>
-    <circle cx="108" cy="55.5" r="2" fill="#F7B5B5"/><circle cx="113.5" cy="58" r="2" fill="#F7B5B5"/>
+    <path d="M83 102 C90 91 97 78 101 67 L113 71 C109 83 101 97 94 107 Z" fill="url(#pg-gato)"/>
+    <path d="M95 88 l8 3 M99 80 l8 3" stroke="${LISTRA}" stroke-width="2.4" stroke-linecap="round" opacity=".65"/>
+    <ellipse cx="107" cy="64" rx="8.5" ry="7.5" fill="url(#pg-branco)"/>
+    <ellipse cx="107" cy="66.2" rx="3.3" ry="2.7" fill="#E5A0A0"/>
+    <g fill="#E5A0A0"><circle cx="101.8" cy="61" r="1.6"/><circle cx="105.6" cy="58.6" r="1.6"/><circle cx="109.8" cy="58.9" r="1.6"/><circle cx="113" cy="61.8" r="1.6"/></g>
   </g>
 </svg>`;
 
   const SVG_CACHORRO = `
 <svg class="pet cachorro" viewBox="0 0 140 140" focusable="false">
-  <path class="rabo" d="M42 112 C18 110 14 90 26 82" fill="none" stroke="${L}" stroke-width="13" stroke-linecap="round"/>
-  <path class="rabo" d="M42 112 C18 110 14 90 26 82" fill="none" stroke="#E3B67F" stroke-width="8" stroke-linecap="round"/>
-  <ellipse cx="72" cy="108" rx="32" ry="24" fill="#E3B67F" stroke="${L}" stroke-width="2.5"/>
-  <ellipse cx="72" cy="114" rx="17" ry="13" fill="#FFF3E0"/>
-  <ellipse cx="58" cy="129" rx="10" ry="6.5" fill="#E3B67F" stroke="${L}" stroke-width="2.5"/>
-  <ellipse cx="88" cy="129" rx="10" ry="6.5" fill="#E3B67F" stroke="${L}" stroke-width="2.5"/>
+  <ellipse cx="70" cy="133" rx="44" ry="5" fill="url(#pg-chao)"/>
+  <g class="rabo"><path d="M46 120 C27 118 16 105 18 88 C19 81 26 81 26 88 C27 101 35 109 48 111 Z" fill="url(#pg-cao)"/></g>
+  <path d="M42 131 C37 109 43 88 57 81 L84 81 C98 88 104 109 99 131 Z" fill="url(#pg-cao)"/>
+  <path d="M58 85 C62 101 80 101 84 85 C82 106 76 120 71 123 C66 120 60 106 58 85 Z" fill="#F6E0BC"/>
+  <path d="M76 99 C76 112 75 124 74 131 L85 131 C86 121 87 110 86 99 Z" fill="url(#pg-cao)"/>
+  <ellipse cx="79.5" cy="131" rx="7.5" ry="3.6" fill="#EBCB98"/>
+  <path d="M77 131 v2 M81 131 v2" stroke="#B88A57" stroke-width="1" stroke-linecap="round"/>
   <g class="cabeca">
-    <circle cx="70" cy="60" r="33" fill="#E3B67F" stroke="${L}" stroke-width="2.5"/>
-    <ellipse cx="83" cy="52" rx="11" ry="9" fill="#C98B4A" opacity=".75"/>
-    <ellipse cx="38" cy="58" rx="11" ry="23" transform="rotate(18 38 58)" fill="#A85F1B" stroke="${L}" stroke-width="2.5"/>
-    <ellipse cx="102" cy="58" rx="11" ry="23" transform="rotate(-18 102 58)" fill="#A85F1B" stroke="${L}" stroke-width="2.5"/>
-    <g class="olhos"><ellipse cx="57" cy="56" rx="4.5" ry="5.5" fill="#3A2A20"/><ellipse cx="83" cy="56" rx="4.5" ry="5.5" fill="#3A2A20"/>
-      <circle cx="58.6" cy="54" r="1.7" fill="#fff"/><circle cx="84.6" cy="54" r="1.7" fill="#fff"/></g>
-    <ellipse cx="70" cy="74" rx="15" ry="11" fill="#FFF3E0"/>
-    <ellipse cx="70" cy="68.5" rx="6.5" ry="4.5" fill="#3A2A20"/>
-    <path d="M70 73 v3.5 M63.5 76 q6.5 5 13 0" fill="none" stroke="${L}" stroke-width="2" stroke-linecap="round"/>
-    <path d="M67 78.5 q3 8 6 0 z" fill="#F48C8C"/>
-    <ellipse cx="49" cy="70" rx="6" ry="3.5" fill="${BOCHECHA}" opacity=".5"/><ellipse cx="91" cy="70" rx="6" ry="3.5" fill="${BOCHECHA}" opacity=".5"/>
+    <path d="M45 50 C38 34 42 22 50 22 C58 23 63 33 62 44 Z" fill="url(#pg-orelha-cao)"/>
+    <path d="M48 27 C52 31 55 37 56 43" fill="none" stroke="#5E3416" stroke-width="1" opacity=".5"/>
+    <path d="M95 50 C102 34 98 22 90 22 C82 23 77 33 78 44 Z" fill="url(#pg-orelha-cao)"/>
+    <path d="M92 27 C88 31 85 37 84 43" fill="none" stroke="#5E3416" stroke-width="1" opacity=".5"/>
+    <path d="M70 33 C90 33 100 46 100 60 C100 72 93 80 85 83 L55 83 C47 80 40 72 40 60 C40 46 50 33 70 33 Z" fill="url(#pg-cao)"/>
+    <ellipse cx="70" cy="42" rx="17" ry="7" fill="#A66C35" opacity=".22"/>
+    <ellipse cx="56" cy="47" rx="3.6" ry="2.1" fill="#F6E0BC" opacity=".85"/>
+    <ellipse cx="84" cy="47" rx="3.6" ry="2.1" fill="#F6E0BC" opacity=".85"/>
+    <g class="olhos">
+      <circle cx="57" cy="55" r="4.9" fill="url(#pg-olho-cao)" stroke="#2E211A" stroke-width="1.2"/>
+      <circle cx="57.4" cy="55.3" r="2.4" fill="#120C08"/><circle cx="58.9" cy="53.4" r="1.3" fill="#fff"/>
+      <circle cx="83" cy="55" r="4.9" fill="url(#pg-olho-cao)" stroke="#2E211A" stroke-width="1.2"/>
+      <circle cx="83.4" cy="55.3" r="2.4" fill="#120C08"/><circle cx="84.9" cy="53.4" r="1.3" fill="#fff"/>
+    </g>
+    <path d="M70 60 C82 60 89 66 89 73.5 C89 81 81 86.5 70 86.5 C59 86.5 51 81 51 73.5 C51 66 58 60 70 60 Z" fill="#F4DAB2"/>
+    <path d="M62.5 66 C62.5 61.5 77.5 61.5 77.5 66 C77.5 70.5 72.5 72.5 70 72.5 C67.5 72.5 62.5 70.5 62.5 66 Z" fill="#2E211A"/>
+    <ellipse cx="66.5" cy="64.4" rx="2.2" ry="1.1" fill="#fff" opacity=".45"/>
+    <path d="M70 72.5 v4 M70 76.5 q-5 4.2 -9.5 1 M70 76.5 q5 4.2 9.5 1" fill="none" stroke="#4A3428" stroke-width="1.5" stroke-linecap="round"/>
+    <path d="M66.8 78.4 C66.8 86 73.2 86 73.2 78.4 Z" fill="#E58A8A"/>
+    <path d="M70 79 v4.5" stroke="#C96D6D" stroke-width=".8"/>
+    <g fill="#5E4636" opacity=".5"><circle cx="61" cy="74" r=".7"/><circle cx="62.8" cy="76.8" r=".7"/><circle cx="79" cy="74" r=".7"/><circle cx="77.2" cy="76.8" r=".7"/></g>
   </g>
   <g class="braco">
-    <path d="M50 102 C40 92 34 80 32 68" fill="none" stroke="${L}" stroke-width="17" stroke-linecap="round"/>
-    <path d="M50 102 C40 92 34 80 32 68" fill="none" stroke="#E3B67F" stroke-width="12" stroke-linecap="round"/>
-    <circle cx="32" cy="62" r="10.5" fill="#E3B67F" stroke="${L}" stroke-width="2.5"/>
-    <circle cx="32" cy="65" r="3.4" fill="#A85F1B" opacity=".55"/><circle cx="26.5" cy="58" r="2" fill="#A85F1B" opacity=".55"/>
-    <circle cx="32" cy="55.5" r="2" fill="#A85F1B" opacity=".55"/><circle cx="37.5" cy="58" r="2" fill="#A85F1B" opacity=".55"/>
+    <path d="M57 102 C50 91 43 78 39 67 L27 71 C31 83 39 97 46 107 Z" fill="url(#pg-cao)"/>
+    <ellipse cx="33" cy="64" rx="8.5" ry="7.5" fill="#EBCB98"/>
+    <ellipse cx="33" cy="66.2" rx="3.3" ry="2.7" fill="#4A3428"/>
+    <g fill="#4A3428"><circle cx="27" cy="61.8" r="1.6"/><circle cx="30.2" cy="58.9" r="1.6"/><circle cx="34.4" cy="58.6" r="1.6"/><circle cx="38.2" cy="61" r="1.6"/></g>
   </g>
 </svg>`;
 
-  // Gatinho cinza espiando por cima do cartão (só cabeça e patinhas)
+  // Gatinho cinza rajado espiando por cima do cartão
   const SVG_ESPIANDO = `
 <svg viewBox="0 0 100 60" focusable="false">
-  <path d="M22 34 L24 6 L44 22 Z M78 34 L76 6 L56 22 Z" fill="#B8BEC7" stroke="${L}" stroke-width="2.5" stroke-linejoin="round"/>
-  <path d="M27 27 L28 14 L38 22 Z M73 27 L72 14 L62 22 Z" fill="#F7B5B5"/>
-  <path d="M18 60 C18 30 30 16 50 16 C70 16 82 30 82 60 Z" fill="#B8BEC7" stroke="${L}" stroke-width="2.5"/>
-  <ellipse cx="39" cy="40" rx="4" ry="5" fill="#3A2A20"/><ellipse cx="61" cy="40" rx="4" ry="5" fill="#3A2A20"/>
-  <circle cx="40.4" cy="38" r="1.5" fill="#fff"/><circle cx="62.4" cy="38" r="1.5" fill="#fff"/>
-  <path d="M47 47 h6 l-3 3.5 z" fill="#E87C8A"/>
-  <ellipse cx="31" cy="50" rx="5" ry="3" fill="${BOCHECHA}" opacity=".5"/><ellipse cx="69" cy="50" rx="5" ry="3" fill="${BOCHECHA}" opacity=".5"/>
-  <ellipse cx="26" cy="58" rx="9" ry="6" fill="#B8BEC7" stroke="${L}" stroke-width="2.5"/>
-  <ellipse cx="74" cy="58" rx="9" ry="6" fill="#B8BEC7" stroke="${L}" stroke-width="2.5"/>
+  <path d="M21 34 L23 5 C27 4 37 16 42 22 Z M79 34 L77 5 C73 4 63 16 58 22 Z" fill="url(#pg-cinza)"/>
+  <path d="M26 28 L27 13 C30 14 35 19 37 22 Z M74 28 L73 13 C70 14 65 19 63 22 Z" fill="#E7B2A6"/>
+  <path d="M17 60 C17 30 30 16 50 16 C70 16 83 30 83 60 Z" fill="url(#pg-cinza)"/>
+  <path d="M44 19 L45 28 M50 18 V28 M56 19 L55 28 M19 44 q6 2 10 0 M81 44 q-6 2 -10 0" fill="none" stroke="#666C75" stroke-width="2" stroke-linecap="round" opacity=".7"/>
+  <path d="M50 42 C57 42 62 46 62 51 C62 56 57 60 50 60 C43 60 38 56 38 51 C38 46 43 42 50 42 Z" fill="url(#pg-branco)"/>
+  <path d="M33 38 C36 33 43 33 46 38 C43 42 36 42 33 38 Z M67 38 C64 33 57 33 54 38 C57 42 64 42 67 38 Z" fill="url(#pg-olho-gato)" stroke="#3A2A20" stroke-width="1.1"/>
+  <ellipse cx="39.5" cy="38" rx="1.3" ry="3.4" fill="#17110C"/><ellipse cx="60.5" cy="38" rx="1.3" ry="3.4" fill="#17110C"/>
+  <circle cx="41" cy="36.3" r="1" fill="#fff"/><circle cx="62" cy="36.3" r="1" fill="#fff"/>
+  <path d="M46.6 46 h6.8 c0 2.2 -2 4 -3.4 4.8 c-1.4 -.8 -3.4 -2.6 -3.4 -4.8 Z" fill="#D98A8A"/>
+  <path d="M38 50 L20 47 M38 53 L20 55 M62 50 L80 47 M62 53 L80 55" stroke="#6E6660" stroke-width=".7" opacity=".6"/>
+  <ellipse cx="25" cy="58" rx="9.5" ry="6" fill="url(#pg-cinza)"/><ellipse cx="75" cy="58" rx="9.5" ry="6" fill="url(#pg-cinza)"/>
+  <path d="M21 57 v3 M25 56.5 v3.5 M29 57 v3 M71 57 v3 M75 56.5 v3.5 M79 57 v3" stroke="#6E747C" stroke-width=".9" stroke-linecap="round"/>
 </svg>`;
 
-  const CORES_PASSARO = [['#7FB7E6', '#5E97C9'], ['#8CCB8C', '#5FA65F'], ['#F2A65A', '#D9822B'], ['#E6A3C8', '#C97FA8']];
-  const svgPassaro = ([corpo, asa]) => `
-<svg viewBox="0 0 60 40" focusable="false">
-  <path d="M14 26 L4 22 L6 30 Z" fill="${asa}"/>
-  <ellipse cx="28" cy="25" rx="13" ry="9" fill="${corpo}" stroke="${L}" stroke-width="1.8"/>
-  <circle cx="40" cy="18" r="7" fill="${corpo}" stroke="${L}" stroke-width="1.8"/>
-  <path d="M46.5 16.5 L53 18.5 L46.5 21 Z" fill="#F2B33D" stroke="${L}" stroke-width="1.2" stroke-linejoin="round"/>
-  <circle cx="42" cy="16.5" r="1.6" fill="#3A2A20"/>
-  <ellipse cx="38" cy="21.5" rx="2.2" ry="1.4" fill="${BOCHECHA}" opacity=".6"/>
-  <path class="asa" d="M30 22 C24 6 12 4 8 10 C16 13 22 17 30 22 Z" fill="${asa}" stroke="${L}" stroke-width="1.6" stroke-linejoin="round"/>
+  /* Papagaios brasileiros, de perfil voando para a direita */
+  const AVES = [
+    { nome: 'papagaio vermelho', corpo: '#D7262E', sombra: '#A91C22', barriga: '#E5483F', asa: '#F2C230', pontas: '#2E6FD0', cara: '#F6EEE2', testa: '#D7262E', ombro: '#D7262E', bico: '#F2E8D8', ponta: '#2E6FD0', anel: true },
+    { nome: 'papagaio azul e amarelo', corpo: '#2F7FD6', sombra: '#1F5FA8', barriga: '#F3C230', asa: '#2F7FD6', pontas: '#1E4F9A', cara: '#F6EEE2', testa: '#3FA34D', ombro: '#4C95E3', bico: '#2B2B2B', ponta: '#1E4F9A', anel: true },
+    { nome: 'papagaio azul', corpo: '#2E58B8', sombra: '#20418C', barriga: '#4A73CF', asa: '#2E58B8', pontas: '#1C377A', cara: '#F2C94C', testa: '#2E58B8', ombro: '#3F6AC8', bico: '#2B2B2B', ponta: '#1C377A' },
+    { nome: 'papagaio vermelho e azul', corpo: '#E03A3A', sombra: '#B02828', barriga: '#EC6A4A', asa: '#3567D0', pontas: '#1F3F99', cara: '#E03A3A', testa: '#F2C230', ombro: '#F2C230', bico: '#3A3A3A', ponta: '#3567D0' },
+  ];
+  const ASA = 'M40 25 C34 10 22 2 10 3 C14 6 18 9 22 12 C17 12 14 13 11 15 C16 16 21 17 25 19 C21 20 18 22 16 24 C24 25 32 26 40 27 Z';
+  const svgPassaro = (a) => `
+<svg viewBox="0 0 80 50" focusable="false">
+  <g class="asa asa-tras"><path d="${ASA}" fill="${a.sombra}"/></g>
+  <path d="M25 30 L2 33.5 L4 36.5 L0.5 40 L25 35.5 Z" fill="${a.corpo}"/>
+  <path d="M2 33.5 L8 33 L6 36.3 L4 36.5 Z M0.5 40 L6.5 38.4 L4.4 36.6 Z" fill="${a.ponta}"/>
+  <path d="M8 34.6 L24 32.6 M7 38 L24 35" stroke="${a.sombra}" stroke-width=".7" opacity=".8"/>
+  <path d="M19 32.5 C21 22 34 15.5 47 16.5 C56 17.5 61 24 59 31.5 C55 39 36 41 26 37.5 Z" fill="${a.corpo}"/>
+  <path d="M27 36.5 C36 39.5 52 38.5 58 31.5 C57.5 26.5 53 25 48.5 26.5 C42 30.5 34 34 27 36.5 Z" fill="${a.barriga}"/>
+  <circle cx="54.5" cy="19.5" r="9.5" fill="${a.corpo}"/>
+  <path d="M50.5 16.5 C53.5 11.5 61.5 12 63.5 18 C62 23.5 56 25 52.5 22.5 Z" fill="${a.cara}"/>
+  <path d="M48.5 12.5 C52 9 58.5 9 61.5 11.6 C57.5 12 53.5 13.4 50 15.6 Z" fill="${a.testa}"/>
+  <circle cx="57.5" cy="17.8" r="${a.anel ? 3.2 : 2.6}" fill="#F5F0E6"/>
+  <circle cx="57.6" cy="17.8" r="1.8" fill="#E39A2E"/>
+  <circle cx="57.7" cy="17.8" r="1.05" fill="#1B140F"/><circle cx="58.1" cy="17.3" r=".38" fill="#fff"/>
+  <path d="M61.8 16.2 C67.5 15.2 71.2 18.5 69.6 24.4 C68.4 22.4 66.2 21.3 62.8 21.9 Z" fill="${a.bico}"/>
+  <path d="M62.4 21.9 C64.8 21.8 66.6 22.9 66.4 25.2 C64.4 25.3 63 24.4 62.2 23.2 Z" fill="${a.bico}" opacity=".75"/>
+  <g class="asa">
+    <path d="${ASA}" fill="${a.asa}"/>
+    <path d="M10 3 C18 4 25.5 8.5 30 14 C27 13 24.5 12.4 22 12 C17 12 14 13 11 15 C14 10.5 12.6 6.4 10 3 Z" fill="${a.pontas}"/>
+    <path d="M11 15 C16 16 21 17 25 19 C21 20 18 22 16 24 C19 21 22 19 25 19" fill="${a.pontas}" opacity=".85"/>
+    <path d="M22 12 C28 15 34 20 39 25 M25 19 C30 21 35 23 39 26" fill="none" stroke="${a.sombra}" stroke-width=".8" stroke-linecap="round"/>
+    <ellipse cx="36" cy="23.6" rx="4" ry="2.3" fill="${a.ombro}"/>
+  </g>
 </svg>`;
+  const CORES_PASSARO = AVES;
 
   document.querySelectorAll('[data-pet="gato"]').forEach((el) => { el.outerHTML = SVG_GATO; });
   document.querySelectorAll('[data-pet="cachorro"]').forEach((el) => { el.outerHTML = SVG_CACHORRO; });
@@ -602,7 +668,9 @@
     for (let i = 0; i < n; i++) {
       const p = document.createElement('div');
       p.className = 'passaro';
-      p.innerHTML = svgPassaro(CORES_PASSARO[(i + (naCapa ? 1 : 0)) % CORES_PASSARO.length]);
+      const ave = CORES_PASSARO[(i + (naCapa ? 1 : 0)) % CORES_PASSARO.length];
+      p.innerHTML = svgPassaro(ave);
+      if (ave.longo) p.classList.add('beija-flor');
       const duracao = naCapa ? 26 + i * 9 : 38 + i * 7;
       p.style.top = naCapa ? (8 + i * 22) + '%' : (10 + i * 19) + '%';
       p.style.animationDuration = duracao + 's';
